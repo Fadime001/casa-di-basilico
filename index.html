@@ -1,0 +1,110 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Casa di Basilico</title>
+    <style>
+        body {
+            background: #f7f3e8;
+            font-family: Arial, sans-serif;
+            margin: 0;
+        }
+        header {
+            background: #304b35;
+            color: white;
+            text-align: center;
+            padding: 35px;
+        }
+        main {
+            padding: 25px;
+        }
+        .dish {
+            background: white;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border-left: 5px solid #304b35;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Casa di Basilico</h1>
+    <p>Italian Restaurant</p>
+    <p>Kitchen Management System</p>
+</header>
+
+<main>
+    <h2>Restaurant Menu</h2>
+    <p id="status">Connecting to Firebase...</p>
+    <div id="menu"></div>
+</main>
+
+<script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+
+    import { getFirestore, collection, getDocs } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+    apiKey: "AIzaSyAADetXTHUwtp6Q8omJJ4znHjiz7U10SpI",
+    authDomain: "fadime001-casa-di-basilico.firebaseapp.com",
+    projectId: "fadime001-casa-di-basilico",
+    storageBucket: "fadime001-casa-di-basilico.firebasestorage.app",
+    messagingSenderId: "1054615276835",
+    appId: "1:1054615276835:web:91805b2a99d8ca93729096"
+  };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    async function loadMenu() {
+        const status = document.getElementById("status");
+        const menu = document.getElementById("menu");
+
+        try {
+            const snapshot = await getDocs(
+                collection(db, "menuItems")
+            );
+
+            status.textContent =
+                "Firebase connected successfully!";
+
+            snapshot.forEach(doc => {
+                const dish = doc.data();
+                const card = document.createElement("div");
+                card.className = "dish";
+
+                const name = document.createElement("h3");
+                name.textContent = dish.name;
+                card.appendChild(name);
+
+                const details = [
+                    dish.category,
+                    dish.description,
+                    "Price: " + dish.price + " TL",
+                    "Preparation: " + dish.prepTime + " min"
+                ];
+
+                details.forEach(value => {
+                    const p = document.createElement("p");
+                    p.textContent = value;
+                    card.appendChild(p);
+                });
+
+                menu.appendChild(card);
+            });
+
+        } catch (error) {
+            status.textContent =
+                "Connection error: " + error.message;
+        }
+    }
+
+    loadMenu();
+</script>
+
+</body>
+</html>
